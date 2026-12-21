@@ -1,0 +1,8 @@
+duckdb
+pandas
+pyarrow
+scipy
+statsmodels
+plotly
+streamlit
+pytest
