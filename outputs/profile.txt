@@ -1,0 +1,317 @@
+Raw data profile (from sql/00_load.sql, every column read as text). Nothing is fixed here.
+
+=== raw_orders ===
+rows: 340,249
+distinct order_id: 336,547
+distinct customer_id: 40,403
+distinct store_id: 28
+distinct rider_id: 240
+nulls per column:
+  order_id: 0
+  customer_id: 0
+  store_id: 0
+  rider_id: 0
+  city: 0
+  created_at: 0
+  source_system: 0
+  status: 0
+  gmv: 0
+  discount: 0
+  delivery_fee: 0
+  promo_code: 280,899
+  promised_minutes: 0
+  delivered_minutes: 18,921
+  is_test: 0
+values of store_id:
+   value  rows
+"SBEN00" 17615
+"SBEN01" 17733
+"SBEN02" 17577
+"SBEN03" 17615
+"SBEN04" 14811
+"SBEN05" 14785
+"SBEN06" 14867
+"SGUR00"  9273
+"SGUR01"  9298
+"SGUR02"  9379
+"SGUR03"  9234
+"SGUR04"  8001
+"SGUR05"  7851
+"SGUR06"  7920
+"SHYD00"  9033
+"SHYD01"  9330
+"SHYD02"  9275
+"SHYD03"  9252
+"SHYD04"  7712
+"SHYD05"  7798
+"SHYD06"  7787
+"SMUM00" 15899
+"SMUM01" 16149
+"SMUM02" 16039
+"SMUM03" 15909
+"SMUM04" 13293
+"SMUM05" 13252
+"SMUM06" 13562
+values of city:
+       value  rows
+       "BLR" 11501
+ "Bangalore" 11578
+ "Bengaluru" 80300
+    "Bombay" 15687
+   "Gurgaon"  9228
+  "Gurugram" 42640
+       "Hyd"  9035
+ "Hyderabad" 42111
+    "Mumbai" 72839
+"bengaluru " 11624
+  "gurugram"  9088
+"hyderabad "  9041
+    "mumbai" 15577
+values of source_system:
+       value   rows
+       "app" 238025
+"legacy_pos" 102224
+values of status:
+      value   rows
+"CANCELLED"   8793
+"DELIVERED" 321328
+ "REFUNDED"  10128
+values of delivery_fee:
+ value   rows
+ "0.0"  26806
+"15.0" 299102
+"25.0"  14341
+values of promo_code:
+    value   rows
+"NIGHT15"   5624
+ "SAVE15"  53726
+ "<NULL>" 280899
+values of promised_minutes:
+value   rows
+ "10" 307854
+ "15"  32395
+values of delivered_minutes:
+   value  rows
+   "4.0" 29079
+   "5.0" 17774
+   "6.0" 23431
+   "7.0" 29423
+   "8.0" 33323
+   "9.0" 35136
+  "10.0" 34259
+  "11.0" 31365
+  "12.0" 26241
+  "13.0" 20668
+  "14.0" 15175
+  "15.0" 10366
+  "16.0"  6746
+  "17.0"  3866
+  "18.0"  2219
+  "19.0"  1185
+  "20.0"   564
+  "21.0"   305
+  "22.0"   122
+  "23.0"    46
+  "24.0"    23
+  "25.0"     8
+  "26.0"     2
+  "27.0"     2
+"<NULL>" 18921
+values of is_test:
+  value   rows
+"False" 339332
+ "True"    917
+
+=== raw_customers ===
+rows: 42,000
+distinct customer_id: 42,000
+nulls per column:
+  customer_id: 0
+  city: 0
+  signup_date: 0
+values of city:
+      value  rows
+"Bengaluru" 14374
+ "Gurugram"  7527
+"Hyderabad"  7458
+   "Mumbai" 12641
+
+=== raw_experiment_assignment ===
+rows: 42,000
+distinct customer_id: 42,000
+nulls per column:
+  customer_id: 0
+  experiment_group: 0
+  assigned_at: 0
+values of experiment_group:
+          value  rows
+      "control" 20902
+"free_delivery" 21098
+values of assigned_at:
+       value  rows
+"2026-09-28" 42000
+
+=== raw_stores ===
+rows: 28
+distinct store_id: 28
+nulls per column:
+  store_id: 0
+  city: 0
+  night_enabled: 0
+values of store_id:
+   value  rows
+"SBEN00"     1
+"SBEN01"     1
+"SBEN02"     1
+"SBEN03"     1
+"SBEN04"     1
+"SBEN05"     1
+"SBEN06"     1
+"SGUR00"     1
+"SGUR01"     1
+"SGUR02"     1
+"SGUR03"     1
+"SGUR04"     1
+"SGUR05"     1
+"SGUR06"     1
+"SHYD00"     1
+"SHYD01"     1
+"SHYD02"     1
+"SHYD03"     1
+"SHYD04"     1
+"SHYD05"     1
+"SHYD06"     1
+"SMUM00"     1
+"SMUM01"     1
+"SMUM02"     1
+"SMUM03"     1
+"SMUM04"     1
+"SMUM05"     1
+"SMUM06"     1
+values of city:
+      value  rows
+"Bengaluru"     7
+ "Gurugram"     7
+"Hyderabad"     7
+   "Mumbai"     7
+values of night_enabled:
+  value  rows
+"False"    12
+ "True"    16
+
+=== raw_riders ===
+rows: 240
+distinct rider_id: 240
+nulls per column:
+  rider_id: 0
+  city: 0
+values of city:
+      value  rows
+"Bengaluru"    60
+ "Gurugram"    60
+"Hyderabad"    60
+   "Mumbai"    60
+
+=== raw_cost_rider_by_hour ===
+rows: 24
+nulls per column:
+  hour: 0
+  rider_cost_per_order: 0
+values of hour:
+value  rows
+  "0"     1
+  "1"     1
+  "2"     1
+  "3"     1
+  "4"     1
+  "5"     1
+  "6"     1
+  "7"     1
+  "8"     1
+  "9"     1
+ "10"     1
+ "11"     1
+ "12"     1
+ "13"     1
+ "14"     1
+ "15"     1
+ "16"     1
+ "17"     1
+ "18"     1
+ "19"     1
+ "20"     1
+ "21"     1
+ "22"     1
+ "23"     1
+values of rider_cost_per_order:
+ value  rows
+"34.0"    16
+"42.0"     4
+"58.0"     4
+
+=== raw_orders: created_at formats per source_system ===
+(each digit shown as d; min and max are compared as text, which works within one format)
+source_system               format   rows                  min                  max
+          app  dddd-dd-dd dd:dd:dd 238025  2026-08-03 06:00:31  2026-11-23 04:33:26
+   legacy_pos dddd-dd-ddTdd:dd:ddZ 102224 2026-08-03T00:30:34Z 2026-11-22T23:33:47Z
+
+=== raw_orders: order_ids that appear more than once ===
+ copies  order_ids  rows
+      2       3702  7404
+duplicated order_ids by status:
+   status  order_ids
+CANCELLED        102
+DELIVERED       3477
+ REFUNDED        123
+how the copies differ (order_ids where the column is not the same in every copy):
+  order_id: 0
+  customer_id: 0
+  store_id: 0
+  rider_id: 0
+  city: 1,794
+  created_at: 1,547
+  source_system: 1,547
+  status: 0
+  gmv: 0
+  discount: 0
+  delivery_fee: 0
+  promo_code: 0
+  promised_minutes: 0
+  delivered_minutes: 0
+  is_test: 0
+  created_at after converting to IST: 0
+examples where created_at differs:
+order_id           created_at source_system         created_at_2 source_system_2      city    city_2
+O0000129  2026-08-03 07:09:24           app 2026-08-03T01:39:24Z      legacy_pos    mumbai    Mumbai
+O0000131 2026-08-07T00:51:08Z    legacy_pos  2026-08-07 06:21:08             app  Gurugram  Gurugram
+O0000206  2026-08-04 13:51:29           app 2026-08-04T08:21:29Z      legacy_pos Bengaluru Bengaluru
+O0000438  2026-08-06 12:10:45           app 2026-08-06T06:40:45Z      legacy_pos  gurugram  Gurugram
+O0000725  2026-08-08 17:40:51           app 2026-08-08T12:10:51Z      legacy_pos    Mumbai    mumbai
+
+=== raw_orders: order_ids ending in -R (refund rows) ===
+  status  rows  order_ids  negative_gmv_rows  original_found
+REFUNDED 10128      10005              10128           10128
+examples (refund row next to its original order):
+  order_id           created_at source_system     gmv  original_created_at original_gmv original_status
+O0000008-R 2026-08-08T20:20:14Z    legacy_pos -213.43  2026-08-08 19:50:14       270.16       DELIVERED
+O0000020-R  2026-08-05 03:03:28           app  -75.99  2026-08-04 21:03:28       379.97       DELIVERED
+O0000077-R 2026-08-08T18:57:17Z    legacy_pos -528.78 2026-08-08T12:57:17Z       574.76       DELIVERED
+O0000086-R  2026-08-10 03:22:04           app -419.45 2026-08-09T15:52:04Z       566.82       DELIVERED
+O0000184-R  2026-08-09 17:15:50           app  -168.0 2026-08-09T05:45:50Z       289.65       DELIVERED
+
+=== raw_orders: rows with negative gmv ===
+  status  id_ends_in_R  rows
+REFUNDED          True 10128
+
+=== raw_orders: test orders ===
+is_test flag against ids that look like tests (order_id not O + digits, or customer_id has TEST):
+is_test  odd_order_id  test_customer_id   rows
+  False         False             False 339332
+   True          True              True    917
+examples:
+order_id customer_id store_id       city    status gmv discount promo_code is_test
+T0000158   C_TEST_QA   SBEN04 bengaluru  DELIVERED 1.0      0.0       None    True
+T0001675   C_TEST_QA   SBEN06  Bengaluru DELIVERED 1.0      0.0       None    True
+T0002405   C_TEST_QA   SBEN05        BLR DELIVERED 1.0      0.0       None    True
+T0002414   C_TEST_QA   SGUR05    Gurgaon DELIVERED 1.0      0.0       None    True
+T0002623   C_TEST_QA   SGUR00   gurugram DELIVERED 1.0      0.0       None    True
