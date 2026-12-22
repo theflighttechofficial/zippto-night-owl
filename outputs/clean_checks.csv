@@ -1,0 +1,8 @@
+"step","check_name","rows_checked","problems"
+"10_timestamps","every created_at parses","340249","0"
+"10_timestamps","ts_ist is a plain TIMESTAMP","340249","0"
+"10_timestamps","order_ids logged by both systems have one ts_ist","1547","0"
+"11_city","every spelling is in city_map","340249","0"
+"11_city","city matches the city of the store","340249","0"
+"12_dedupe","one row for every order_id in the raw data","336547","0"
+"12_dedupe","copies agree on every column except the 3 raw text ones","336547","0"
