@@ -4,16 +4,19 @@
    - dq_log: what each cleaning step changed (rows before, affected, after).
    - clean_checks: what each step proved (rows checked, problems found).
    - clean_counts: extra counts for the report that are not a change of rows.
-2. Runs the files in sql/ in name order. Files that are still empty are skipped.
-3. Stops with an error after the first file whose checks find a problem. Nothing is saved then.
+2. Runs the files in sql/ in name order. The question files 30_q01 to 30_q12 only return an answer,
+   so pipeline/answers.py runs them after the other files.
+3. Stops with an error after the first step whose checks find a problem. Nothing is saved then.
 4. Saves the cleaned orders, refunds and order margins as parquet in data/clean/, and the logs and
-   summary tables as CSV in outputs/.
+   summary tables as CSV in outputs/, and the answers as report/answer_table.md.
 """
 
 import os
 from pathlib import Path
 
 import duckdb
+
+from pipeline import answers
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -35,21 +38,31 @@ EXPORTS = {
     "margin_by_band_city.csv": "SELECT * FROM margin_by_band_city ORDER BY hour_band, city",
     "breakeven_by_city.csv": "SELECT * FROM breakeven_by_city ORDER BY city = 'All cities', city",
     "margin_sensitivity.csv": "SELECT * FROM margin_sensitivity ORDER BY definition_no, city = 'All cities', city, bucket",
+    "answers.csv": "SELECT * FROM answers ORDER BY rowid",
+    "answer_alternatives.csv": "SELECT * FROM answer_alternatives ORDER BY rowid",
 }
 
-# Cleaned tables saved as data/clean/<name>.parquet.
-CLEAN_TABLES = ["orders_delivered", "refunds", "order_margin"]
+# Tables saved as data/clean/<name>.parquet, and the columns to sort by so the file is the same on every run.
+CLEAN_TABLES = {
+    "orders_delivered": "order_id",
+    "refunds": "order_id",
+    "order_margin": "order_id",
+    "store_nights": "store_id, night",
+}
+
+
+def stop_on_failed_checks(con, name):
+    failed = con.execute("SELECT step, check_name, problems FROM clean_checks WHERE problems > 0").fetchall()
+    if failed:
+        raise SystemExit(f"Build stopped at {name}. Failed checks (step, check, problems): {failed}")
 
 
 def run_sql_files(con):
     for path in sorted((ROOT / "sql").glob("*.sql")):
-        sql = path.read_text(encoding="utf-8")
-        if not sql.strip():
+        if path.name.startswith("30_q"):
             continue
-        con.execute(sql)
-        failed = con.execute("SELECT step, check_name, problems FROM clean_checks WHERE problems > 0").fetchall()
-        if failed:
-            raise SystemExit(f"Build stopped at {path.name}. Failed checks (step, check, problems): {failed}")
+        con.execute(path.read_text(encoding="utf-8"))
+        stop_on_failed_checks(con, path.name)
         print(f"ran {path.name}")
 
 
@@ -58,14 +71,17 @@ def main():
     con = duckdb.connect()
     con.execute(LOG_TABLES)
     run_sql_files(con)
-    for name in CLEAN_TABLES:
-        # Sorted, so the file is the same on every run.
-        con.execute(f"COPY (SELECT * FROM {name} ORDER BY order_id) TO 'data/clean/{name}.parquet' (FORMAT parquet)")
+    answers.add_answers(con)
+    stop_on_failed_checks(con, "the 12 questions")
+    for name, sort_by in CLEAN_TABLES.items():
+        con.execute(f"COPY (SELECT * FROM {name} ORDER BY {sort_by}) TO 'data/clean/{name}.parquet' (FORMAT parquet)")
         print(f"wrote data/clean/{name}.parquet")
     for name, query in EXPORTS.items():
         # Text is quoted so the trailing space in 'hyderabad ' stays visible.
         con.execute(f"COPY ({query}) TO 'outputs/{name}' (HEADER, FORCE_QUOTE *)")
         print(f"wrote outputs/{name}")
+    answers.write_answer_table(con)
+    print("wrote report/answer_table.md")
 
 
 if __name__ == "__main__":
