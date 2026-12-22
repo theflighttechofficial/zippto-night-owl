@@ -5,13 +5,17 @@ Are those late-night orders making money or losing it, once goods margin, rider,
 
 ## How to run
 
+Use Python 3.12. The pinned packages do not install on 3.11.
+
 ```
 pip install -r requirements.txt
 python -m pipeline.build
-streamlit run app/streamlit_app.py
+python -m pytest
 ```
 
-`python -m pipeline.build` runs the SQL files in `sql/` in order. It writes the cleaned data to `data/clean/` and the results to `outputs/`.
+The dashboard (`streamlit run app/streamlit_app.py`) is in progress.
+
+`python -m pipeline.build` runs the SQL files in `sql/` in order. It writes the cleaned data to `data/clean/`, the results to `outputs/`, and the answer table to `report/answer_table.md`.
 
 ## Where each deliverable lives
 
@@ -21,12 +25,12 @@ streamlit run app/streamlit_app.py
 | Cleaning steps (one SQL file each) | `sql/00_load.sql`, `sql/10_*.sql` to `sql/15_*.sql` |
 | Cleaned data | `data/clean/` (parquet) |
 | Data quality log (M1) | `outputs/dq_log.csv` |
-| Margin per order (M2) | `sql/20_margin.sql` |
-| Answers to the 12 questions (M3) | `sql/30_q01.sql` to `sql/30_q12.sql`, results in `outputs/answers.csv` |
-| Experiment readout (M4) | `pipeline/stats.py` |
-| CFO memo (M6) | `report/cfo_memo.md` |
-| Full report (M1 to M7) | `report/report.pdf` |
-| Live dashboard | `app/streamlit_app.py`, link: to be added |
+| Margin per order, store cost and break-even (M2) | `sql/20_*.sql` to `sql/25_*.sql`, results in `outputs/` |
+| Answers to the 12 questions (M3) | `sql/30_q01.sql` to `sql/30_q12.sql`, results in `outputs/answers.csv` and `report/answer_table.md` |
+| Experiment readout (M4) | `pipeline/stats.py` (in progress) |
+| CFO memo (M6) | `report/cfo_memo.md` (in progress) |
+| Full report (M1 to M7) | `report/report.pdf` (in progress) |
+| Live dashboard | `app/streamlit_app.py` (in progress), link: to be added |
 | AI use log (M7) | `AI_LOG.md` |
 | Judgment calls | `DECISIONS.md` |
 | Tests | `tests/` (run `pytest`) |

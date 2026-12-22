@@ -42,7 +42,7 @@ EXPORTS = {
     "answer_alternatives.csv": "SELECT * FROM answer_alternatives ORDER BY rowid",
 }
 
-# Tables saved as data/clean/<name>.parquet, and the columns to sort by so the file is the same on every run.
+# Tables saved as data/clean/<name>.parquet, and the columns to sort by so the rows are in the same order on every run.
 CLEAN_TABLES = {
     "orders_delivered": "order_id",
     "refunds": "order_id",
