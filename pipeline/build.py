@@ -1,11 +1,12 @@
 """Rebuilds everything from the raw files. Run from the repo root: python -m pipeline.build
 
-1. Creates two empty log tables, so a rerun never appends to old rows:
+1. Creates three empty log tables, so a rerun never appends to old rows:
    - dq_log: what each cleaning step changed (rows before, affected, after).
    - clean_checks: what each step proved (rows checked, problems found).
+   - clean_counts: extra counts for the report that are not a change of rows.
 2. Runs the files in sql/ in name order. Files that are still empty are skipped.
 3. Stops with an error after the first file whose checks find a problem. Nothing is saved then.
-4. Saves the log tables and the city map as CSV in outputs/.
+4. Saves the cleaned orders and refunds as parquet in data/clean/, and the logs as CSV in outputs/.
 """
 
 import os
@@ -19,14 +20,20 @@ LOG_TABLES = """
     CREATE TABLE dq_log (step VARCHAR, issue VARCHAR, rule VARCHAR,
                          rows_before BIGINT, rows_affected BIGINT, rows_after BIGINT);
     CREATE TABLE clean_checks (step VARCHAR, check_name VARCHAR, rows_checked BIGINT, problems BIGINT);
+    CREATE TABLE clean_counts (step VARCHAR, measure VARCHAR, n BIGINT);
 """
 
 # File name in outputs/ and the query that fills it. rowid keeps the order the steps ran in.
 EXPORTS = {
     "dq_log.csv": "SELECT * FROM dq_log ORDER BY rowid",
     "clean_checks.csv": "SELECT * FROM clean_checks ORDER BY rowid",
+    "clean_counts.csv": "SELECT * FROM clean_counts ORDER BY rowid",
     "city_map.csv": "SELECT * FROM city_map_counts ORDER BY city, city_raw",
+    "utc_impact.csv": "SELECT * FROM utc_impact ORDER BY true_bucket, bucket_without_fix",
 }
+
+# Cleaned tables saved as data/clean/<name>.parquet.
+CLEAN_TABLES = ["orders_delivered", "refunds"]
 
 
 def run_sql_files(con):
@@ -46,6 +53,10 @@ def main():
     con = duckdb.connect()
     con.execute(LOG_TABLES)
     run_sql_files(con)
+    for name in CLEAN_TABLES:
+        # Sorted, so the file is the same on every run.
+        con.execute(f"COPY (SELECT * FROM {name} ORDER BY order_id) TO 'data/clean/{name}.parquet' (FORMAT parquet)")
+        print(f"wrote data/clean/{name}.parquet")
     for name, query in EXPORTS.items():
         # Text is quoted so the trailing space in 'hyderabad ' stays visible.
         con.execute(f"COPY ({query}) TO 'outputs/{name}' (HEADER, FORCE_QUOTE *)")

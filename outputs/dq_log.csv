@@ -3,3 +3,6 @@
 "11_city","city is not spelled as one of the 4 names","trim, lower-case, then look up in city_map","340249","102359","340249"
 "12_dedupe","exact copy: every column is the same","keep one row per order_id","340249","1133","339116"
 "12_dedupe","copy with the same order_id but different text in some column","keep the first row by source_system, created_at, city_raw","339116","2569","336547"
+"13_test_orders","test order","remove rows where is_test is True","336547","900","335647"
+"14_refunds","refund row mixed in with orders","move to the refunds table, linked to the original order_id","335647","10005","325642"
+"15_orders_delivered","cancelled order","keep only status DELIVERED","325642","8661","316981"
