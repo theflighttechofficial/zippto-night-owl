@@ -45,14 +45,15 @@ sql/21_night_store_cost.sql  store-nights, store cost per order, contribution ma
 sql/22_..25_*.sql    margin waterfall, margin by hour band and city, break-even, refund sensitivity
 sql/30_q01..q12.sql  one file per question
 sql/31_answer_alternatives.sql  other readings of a question, for footnotes
+sql/40_experiment_users.sql  one row per assigned customer, for the experiment
 pipeline/profile.py  raw data profile, writes outputs/profile.txt and outputs/suspects.md
-pipeline/build.py    runs sql in order, writes data/clean, the csv files in outputs/ and report/answer_table.md
+pipeline/build.py    runs sql in order, writes data/clean, the csv files in outputs/, report/answer_table.md and report/experiment_readout.md
 pipeline/answers.py  runs the 12 question files, called by build.py
-pipeline/stats.py    experiment readout (in progress)
+pipeline/stats.py    experiment readout, called by build.py, writes report/experiment_readout.md
 app/streamlit_app.py dashboard (in progress)
 outputs/             logs, checks, margin tables and answers as csv, all written by the pipeline
-report/              answer_table.md; report.md, cfo_memo.md and report.pdf in progress
-tests/               pytest checks: test_clean.py, test_margin.py, test_answers.py
+report/              answer_table.md, experiment_readout.md; report.md, cfo_memo.md and report.pdf in progress
+tests/               pytest checks: test_clean.py, test_margin.py, test_answers.py, test_stats.py
 AI_LOG.md            log drafted with Claude Code and checked by Varun: date | task | AI tool | what AI did | how I checked | what broke | how I fixed it (commit) | where I chose not to use AI and why
 DECISIONS.md         every judgment call, the reason, and the alternative not taken
 ```

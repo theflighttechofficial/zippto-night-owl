@@ -15,7 +15,7 @@ python -m pytest
 
 The dashboard (`streamlit run app/streamlit_app.py`) is in progress.
 
-`python -m pipeline.build` runs the SQL files in `sql/` in order. It writes the cleaned data to `data/clean/`, the results to `outputs/`, and the answer table to `report/answer_table.md`.
+`python -m pipeline.build` runs the SQL files in `sql/` in order. It writes the cleaned data to `data/clean/`, the results to `outputs/`, and the answer table and experiment readout to `report/`.
 
 ## Where each deliverable lives
 
@@ -27,7 +27,7 @@ The dashboard (`streamlit run app/streamlit_app.py`) is in progress.
 | Data quality log (M1) | `outputs/dq_log.csv` |
 | Margin per order, store cost and break-even (M2) | `sql/20_*.sql` to `sql/25_*.sql`, results in `outputs/` |
 | Answers to the 12 questions (M3) | `sql/30_q01.sql` to `sql/30_q12.sql`, results in `outputs/answers.csv` and `report/answer_table.md` |
-| Experiment readout (M4) | `pipeline/stats.py` (in progress) |
+| Experiment readout (M4) | `sql/40_experiment_users.sql`, `pipeline/stats.py`, results in `report/experiment_readout.md` |
 | CFO memo (M6) | `report/cfo_memo.md` (in progress) |
 | Full report (M1 to M7) | `report/report.pdf` (in progress) |
 | Live dashboard | `app/streamlit_app.py` (in progress), link: to be added |

@@ -28,18 +28,6 @@ def answer(q_id):
     return {r["part"]: float(r["value"]) for r in ANSWERS if r["q_id"] == q_id}
 
 
-@pytest.fixture(scope="module")
-def con():
-    """The same table names the build uses, but read from the saved files."""
-    c = duckdb.connect()
-    load = (ROOT / "sql" / "00_load.sql").read_text(encoding="utf-8")
-    c.execute(load.replace("'data/raw/", f"'{(ROOT / 'data/raw').as_posix()}/"))
-    for name in ("orders_delivered", "order_margin", "store_nights", "refunds"):
-        path = (ROOT / "data" / "clean" / f"{name}.parquet").as_posix()
-        c.execute(f"CREATE VIEW {name} AS SELECT * FROM read_parquet('{path}')")
-    return c
-
-
 def test_all_12_questions_are_present():
     assert list(dict.fromkeys(r["q_id"] for r in ANSWERS)) == QUESTIONS
 

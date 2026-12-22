@@ -1,0 +1,10 @@
+"part","measure","value","ci_low","ci_high","p_value","customers"
+"causal (random groups)","day orders per customer, free delivery","3.453929282",,,,"21098.0"
+"causal (random groups)","day orders per customer, control","3.421299397",,,,"20902.0"
+"causal (random groups)","difference","0.03262988521","-0.02597754695","0.09123731737","0.2751700306",
+"causal (random groups)","lift %","0.9537278508","-0.7672329782","2.67468868",,
+"correlation, not cause (customers chose to order at night)","day orders per week before launch, customers with a night order","0.4317434211",,,,"8968.0"
+"correlation, not cause (customers chose to order at night)","day orders per week after launch, customers with a night order","0.4298896075",,,,"8968.0"
+"correlation, not cause (customers chose to order at night)","day orders per week before launch, customers without a night order","0.4248910148",,,,"33032.0"
+"correlation, not cause (customers chose to order at night)","day orders per week after launch, customers without a night order","0.4296629026",,,,"33032.0"
+"correlation, not cause (customers chose to order at night)","difference in differences","-0.006625701426","-0.01425916126","0.001007758404","0.08889780167",
