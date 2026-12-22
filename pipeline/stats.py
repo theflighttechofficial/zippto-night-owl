@@ -340,8 +340,29 @@ def read_output(name):
         return list(csv.DictReader(f))
 
 
+# Numbers are written as on the dashboard: thousands grouping and the minus sign −, not the hyphen -.
+# An empty CSV cell stays empty.
+
 def num(text, decimals=2):
-    return f"{float(text):,.{decimals}f}" if text else ""
+    return "" if text == "" else f"{float(text):,.{decimals}f}".replace("-", "−")
+
+
+def rupees(text):
+    """₹ with 2 decimals, and the minus sign before the ₹: −₹24.73."""
+    if text == "":
+        return ""
+    value = float(text)
+    return f"{'−' if round(value, 2) < 0 else ''}₹{abs(value):,.2f}"
+
+
+def pct(text):
+    """A percentage with 2 decimals: 14.85%."""
+    return "" if text == "" else f"{num(text)}%"
+
+
+def per_customer(text):
+    """Orders per customer keep 4 decimals: 0.7467."""
+    return num(text, 4)
 
 
 def p_text(text):
@@ -350,12 +371,25 @@ def p_text(text):
     return "< 0.0001" if float(text) < 0.0001 else f"{float(text):.4f}"
 
 
-def interval(row, low, high, decimals=2, unit=""):
-    return f"{num(row[low], decimals)}{unit} to {num(row[high], decimals)}{unit}"
+def interval(row, low, high, to_text=num):
+    return f"{to_text(row[low])} to {to_text(row[high])}"
 
 
 def lift_text(row):
-    return f"{num(row['lift_pct'])}% (95% CI {interval(row, 'lift_ci_low_pct', 'lift_ci_high_pct', 2, '%')})"
+    return f"{pct(row['lift_pct'])} (95% CI {interval(row, 'lift_ci_low_pct', 'lift_ci_high_pct', pct)})"
+
+
+def value_text(row):
+    """How a metric of the results table is written, read from its label as the dashboard does."""
+    return rupees if "(INR)" in row["label"] else pct if row["label"].startswith("%") else per_customer
+
+
+def difference_text(row):
+    """The difference and its 95% CI. Two percentages differ by percentage points, so that one gets no % sign."""
+    to_text = value_text(row)
+    if to_text is pct:
+        return f"{num(row['difference'])} percentage points ({interval(row, 'diff_ci_low', 'diff_ci_high')})"
+    return f"{to_text(row['difference'])} ({interval(row, 'diff_ci_low', 'diff_ci_high', to_text)})"
 
 
 def markdown_table(header, rows):
@@ -375,61 +409,66 @@ def write_readout():
     size, pre_orders, pre_aov, city = balance[:4]
     fee, no_fee = [r for r in balance if r["check"] == "compliance"]
 
-    def diff(row, decimals=2):
-        return interval(row, "diff_ci_low", "diff_ci_high", decimals)
+    def diff(row, to_text=num):
+        return interval(row, "diff_ci_low", "diff_ci_high", to_text)
 
     def lower(row):
-        """A negative difference written as a drop, so the sign is not said twice."""
-        return f"{-float(row['difference']):.2f} INR (95% CI {-float(row['diff_ci_high']):.2f} to {-float(row['diff_ci_low']):.2f})"
+        """A negative rupee difference written as a drop, so the sign is not said twice."""
+        drop = {name: -float(row[name]) for name in ("difference", "diff_ci_low", "diff_ci_high")}
+        return f"{rupees(drop['difference'])} (95% CI {rupees(drop['diff_ci_high'])} to {rupees(drop['diff_ci_low'])})"
 
     lines = [
         "# Experiment readout: free night delivery", "",
         "Written by `python -m pipeline.build` from the CSV files in `outputs/`. Do not edit by hand.", "",
-        f"**Free delivery raised night orders per customer by {lift_text(primary)}. It needed about "
-        f"{num(needed['lift_pct'], 0)}% to pay for itself, so it lost night margin. The lift also got smaller over the 8 weeks.**", "",
+        f"**Free delivery raised night orders per customer by {lift_text(primary)}. It needed "
+        f"{pct(needed['lift_pct'])} to pay for itself, so it lost night margin. The lift also got smaller over the 8 weeks.**", "",
         "How it was measured: every assigned customer counts, with zero if they never ordered (intention to treat). "
         "The period is the 8 weeks since launch. Margins are in INR, before the night store cost, and leave refunds out.", "",
         "## Was the test fair?", "",
         f"- **Group sizes:** {num(size['treatment'], 0)} free delivery and {num(size['control'], 0)} control. "
         f"That fits a 50/50 split (p = {p_text(size['p_value'])}).",
-        f"- **Orders before launch:** {num(pre_orders['treatment'])} and {num(pre_orders['control'])} per customer "
+        f"- **Orders before launch:** {per_customer(pre_orders['treatment'])} and {per_customer(pre_orders['control'])} per customer "
         f"(standardised difference {num(pre_orders['std_difference'], 4)}, p = {p_text(pre_orders['p_value'])}).",
-        f"- **Order value before launch:** {num(pre_aov['treatment'])} and {num(pre_aov['control'])} "
+        f"- **Order value before launch:** {rupees(pre_aov['treatment'])} and {rupees(pre_aov['control'])} "
         f"(standardised difference {num(pre_aov['std_difference'], 4)}, p = {p_text(pre_aov['p_value'])}).",
         f"- **City mix:** no clear difference (p = {p_text(city['p_value'])}).",
-        f"- **Delivery fee on night orders:** {num(fee['treatment'])} on average for free delivery and {num(fee['control'])} for control. "
-        f"{num(no_fee['treatment'], 0)}% and {num(no_fee['control'], 0)}% of orders had no fee, so each group got what it was assigned.", "",
+        f"- **Delivery fee on night orders:** {rupees(fee['treatment'])} on average for free delivery and {rupees(fee['control'])} "
+        f"for control. {pct(no_fee['treatment'])} and {pct(no_fee['control'])} of orders had no fee, so each group got what it was "
+        "assigned.", "",
         "## Results", "",
         *markdown_table(["Metric", "Free delivery", "Control", "Difference (95% CI)", "Lift (95% CI)", "p", "Holm p"],
-                        [[r["label"] + (" **(primary)**" if r["role"] == "primary" else ""), num(r["treatment"], 4), num(r["control"], 4),
-                          f"{num(r['difference'], 4)} ({diff(r, 4)})", lift_text(r) if r["lift_pct"] else "not used",
+                        [[r["label"] + (" **(primary)**" if r["role"] == "primary" else ""), value_text(r)(r["treatment"]),
+                          value_text(r)(r["control"]), difference_text(r), lift_text(r) if r["lift_pct"] else "not used",
                           p_text(r["p_value"]), p_text(r["holm_p_value"]) or "primary"] for r in tested]),
         "Night order value and margin per night order compare only people who ordered, so they are not a clean comparison of the "
         "two random groups. Their errors are clustered by customer, because one customer can place many orders.", "",
         "## Does it pay?", "",
-        f"A night order earns {num(needed['control'])} with the fee and {num(needed['treatment'])} without it. Free delivery therefore needs "
+        f"A night order earns {rupees(needed['control'])} with the fee and {rupees(needed['treatment'])} without it. Free delivery therefore needs "
         f"{lift_text(needed)} more night orders to earn the same night margin. The measured lift is {lift_text(primary)}, far below that.", "",
         "## Did the effect last?", "",
         *markdown_table(["Period", "Night orders, free delivery", "Night orders, control", "Lift (95% CI)"],
                         [[r["period"], num(r["orders_treatment"], 0), num(r["orders_control"], 0), lift_text(r)] for r in weekly.values()]),
-        f"- **Main test, per customer:** weekly night orders changed by {num(trend['treatment'], 4)} per week with free delivery and by "
-        f"{num(trend['control'], 4)} in control (difference {num(trend['difference'], 4)}, 95% CI {diff(trend, 4)}, p {p_text(trend['p_value'])}).",
+        f"- **Main test, per customer:** weekly night orders changed by {per_customer(trend['treatment'])} per week with free delivery "
+        f"and by {per_customer(trend['control'])} in control (difference {per_customer(trend['difference'])}, "
+        f"95% CI {diff(trend, per_customer)}, p {p_text(trend['p_value'])}).",
         f"- **Second look, 8 weekly points only:** the lift changed by {num(simple['difference'])} percentage points per week "
         f"(95% CI {diff(simple)}). Eight points are few, so this only supports the main test.",
-        f"- **Week 8:** the estimate is {num(weekly['week 8']['lift_pct'])}%, and its interval allows anything from "
-        f"{interval(weekly['week 8'], 'lift_ci_low_pct', 'lift_ci_high_pct', 1, '%')}. "
+        f"- **Week 8:** the estimate is {pct(weekly['week 8']['lift_pct'])}, and its interval allows anything from "
+        f"{interval(weekly['week 8'], 'lift_ci_low_pct', 'lift_ci_high_pct', pct)}. "
         "Slightly fewer orders, no effect and slightly more orders all fit the data.", "",
         "## Bonus 1: do night users order more in the day too?", "",
-        f"- **Cause (random groups):** {num(day['treatment'], 3)} day orders per customer with free delivery and {num(day['control'], 3)} in control. "
-        f"The lift is {lift_text(day)}, so there is no clear effect.",
-        f"- **Correlation, not cause:** customers who ordered at night changed their day orders by {num(did['value'], 4)} per week compared with "
-        f"those who did not (95% CI {interval(did, 'ci_low', 'ci_high', 4)}, p = {p_text(did['p_value'])}). These customers chose to order at night, "
+        f"- **Cause (random groups):** {per_customer(day['treatment'])} day orders per customer with free delivery and "
+        f"{per_customer(day['control'])} in control. The lift is {lift_text(day)}, so there is no clear effect.",
+        f"- **Correlation, not cause:** customers who ordered at night changed their day orders by {per_customer(did['value'])} per week "
+        f"compared with those who did not (95% CI {interval(did, 'ci_low', 'ci_high', per_customer)}, p = {p_text(did['p_value'])}). "
+        "These customers chose to order at night, "
         "so this cannot show what night delivery causes.", "",
         "## Scenario by city: everyone pays the night fee", "",
         "**This is a scenario, not a measured result.** It assumes all customers of a city would order like its control customers.", "",
         *markdown_table(["Period", "City", "Orders per store-night", "Break-even", "Profit per store-night, INR (95% CI)"],
                         [[r["period"], r["city"], num(r["orders_per_store_night"], 1), num(r["breakeven_orders_per_store_night"], 1),
-                          f"{num(r['profit_per_store_night'], 0)} ({interval(r, 'profit_ci_low', 'profit_ci_high', 0)})"] for r in scenario]),
+                          f"{rupees(r['profit_per_store_night'])} ({interval(r, 'profit_ci_low', 'profit_ci_high', rupees)})"]
+                         for r in scenario]),
         "Over all 8 weeks, Bengaluru would cover its store cost, Gurugram and Hyderabad would not, and Mumbai is too close to call.", "",
         "## Several metrics were tested", "",
         f"{len(tested)} metrics were tested. The primary one is night orders per assigned customer, because question 12 asks for it. "
@@ -441,8 +480,8 @@ def write_readout():
         "- The lift was far too small to replace the lost fee.",
         "- The lift got smaller during the 8 weeks.", "",
         "## What is not proven", "",
-        f"- **That more people tried night delivery.** Conversion was {num(effects['conversion_pct']['treatment'])}% against "
-        f"{num(effects['conversion_pct']['control'])}%, which is no clear change.",
+        f"- **That more people tried night delivery.** Conversion was {pct(effects['conversion_pct']['treatment'])} against "
+        f"{pct(effects['conversion_pct']['control'])}, which is no clear change.",
         f"- **That total margin fell.** Day and night margin per customer was lower by {lower(total)}, "
         f"but the p-value is {p_text(total['holm_p_value'])} after the Holm correction.",
         "- **That free delivery changes day orders or night order value.**",

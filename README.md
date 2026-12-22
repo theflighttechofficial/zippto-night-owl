@@ -3,6 +3,8 @@
 Zippto runs night delivery (00:00 to 03:59 IST) from 16 night-enabled stores.
 Are those late-night orders making money or losing it, once goods margin, rider, packaging and night store costs are counted?
 
+Live dashboard: https://zippto-night-owl-ifwktrnom4tlhgswjddbso.streamlit.app/
+
 ## How to run
 
 Use Python 3.12. The pinned packages do not install on 3.11.
@@ -30,7 +32,7 @@ To open the dashboard on your computer, run `streamlit run app/streamlit_app.py`
 | Experiment readout (M4) | `sql/40_experiment_users.sql`, `pipeline/stats.py`, results in `report/experiment_readout.md` |
 | CFO memo (M6) | `report/cfo_memo.md` (in progress) |
 | Full report (M1 to M7) | `report/report.pdf` (in progress) |
-| Live dashboard (M5) | `app/streamlit_app.py` (the page), `app/queries.py` (its SQL), `.streamlit/config.toml` (its theme), link: to be added |
+| Live dashboard (M5) | `app/streamlit_app.py` (the page), `app/queries.py` (its SQL), `.streamlit/config.toml` (its theme), link: https://zippto-night-owl-ifwktrnom4tlhgswjddbso.streamlit.app/ |
 | AI use log (M7) | `AI_LOG.md` |
 | Judgment calls | `DECISIONS.md` |
 | Tests | `tests/` (run `pytest`) |

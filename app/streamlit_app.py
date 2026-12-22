@@ -61,25 +61,22 @@ QUESTIONS = {
 
 # ---------- numbers to text ----------
 
-def indian(number, decimals=0):
-    """Groups digits the Indian way: 265380 becomes 2,65,380."""
-    whole, dot, fraction = f"{abs(number):.{decimals}f}".partition(".")
-    groups = [whole[-3:]]
-    whole = whole[:-3]
-    while whole:
-        groups.insert(0, whole[-2:])
-        whole = whole[:-2]
-    return ",".join(groups) + dot + fraction
+def thousands(number, decimals=0):
+    """Groups digits in threes, as the brief does: 316981 becomes 316,981."""
+    return f"{number:,.{decimals}f}"
 
 
 def rupees(amount, decimals=2, crore=True):
-    """₹9.70 crore, ₹475.08 or −₹21.52. The minus sign goes before the ₹."""
+    """₹9.70 crore, ₹265,379.95 or −₹21.52. The minus sign goes before the ₹.
+
+    Amounts of 1 crore (10,000,000) or more are shown in crore, unless crore=False.
+    """
     if pd.isna(amount):
         return "n/a"
     sign = "−" if round(amount, decimals) < 0 else ""
     if crore and abs(amount) >= 1e7:
         return f"{sign}₹{abs(amount) / 1e7:.2f} crore"
-    return f"{sign}₹{indian(amount, decimals)}"
+    return f"{sign}₹{thousands(abs(amount), decimals)}"
 
 
 def number(value, decimals=2):
@@ -203,7 +200,7 @@ def filter_line(filters, weeks):
 def measures(facts):
     """Label, column, format and definition of the 6 measures. The KPI row, the table and Definitions use this list."""
     return [
-        ("Orders", "orders", indian, "Delivered orders. Duplicates, test orders and cancelled orders are removed."),
+        ("Orders", "orders", thousands, "Delivered orders. Duplicates, test orders and cancelled orders are removed."),
         ("GMV", "gmv", rupees, "Value of the ordered goods, before discounts and refunds."),
         ("AOV", "aov", rupees, "Average order value: GMV divided by orders."),
         ("Margin per order", "margin_per_order", rupees,
@@ -252,7 +249,7 @@ def overview(filters):
     labels = [OPTIONS["bands"][band].replace(" (", "<br>(") for band in bands["hour_band"]]
     left, right = st.columns(2)
     with left:
-        texts = [indian(n) for n in bands["orders"]]
+        texts = [thousands(n) for n in bands["orders"]]
         show(bars(labels, bands["orders"].tolist(), bands["is_night"], texts, "Orders"),
              "Orders by hour band (IST)", listing(bands["hour_band"], texts), "orders_by_band")
     with right:
@@ -424,16 +421,16 @@ def drill_down(filters):
         return
     st.markdown(f"**Stores in {city}**")
     # The cells stay numbers, so a click on a column header sorts correctly. Only the display is formatted.
-    st.dataframe(stores.style.format({"orders": indian, "night_orders": indian, "gmv": rupees, "aov": rupees, "margin": rupees,
-                                      "margin_per_order": rupees, "on_time_pct": percent})
+    st.dataframe(stores.style.format({"orders": thousands, "night_orders": thousands, "gmv": rupees, "aov": rupees,
+                                      "margin": rupees, "margin_per_order": rupees, "on_time_pct": percent})
                  .map(loss_colour, subset=["margin", "margin_per_order"]),
                  hide_index=True, key="stores", alt=f"Stores in {city}",
                  column_order=["store_id", "orders", "night_orders", "gmv", "aov", "margin", "margin_per_order", "on_time_pct"],
                  column_config={"store_id": "Store", "orders": "Orders", "night_orders": "Night orders", "gmv": "GMV",
                                 "aov": "AOV", "margin": "Total margin", "margin_per_order": "Margin per order",
                                 "on_time_pct": "On time"})
-    st.caption(f"All stores in {city}: {indian(total['orders'])} orders, GMV {rupees(total['gmv'])}, total contribution margin "
-               f"{rupees(total['margin'])}.")
+    st.caption(f"All stores in {city}: {thousands(total['orders'])} orders, GMV {rupees(total['gmv'])}, "
+               f"total contribution margin {rupees(total['margin'])}.")
 
     store = st.selectbox("Store", stores["store_id"], key="store")
     count = int(stores.set_index("store_id").loc[store, "orders"])
@@ -452,9 +449,9 @@ def drill_down(filters):
                  column_config=steps | {"order_id": "Order", "ts_ist": time_column, "kind": "Night or day",
                                         "experiment_group": "Group", "on_time": "On time"})
     first = (page - 1) * queries.PAGE_SIZE + 1
-    st.caption(f"Orders {indian(first)} to {indian(first + len(orders) - 1)} of {indian(count)}, oldest first.")
+    st.caption(f"Orders {thousands(first)} to {thousands(first + len(orders) - 1)} of {thousands(count)}, oldest first.")
     # The file is built by orders_csv only when somebody clicks, not on every page run.
-    st.download_button(f"Download all {indian(count)} orders of {store} (CSV)",
+    st.download_button(f"Download all {thousands(count)} orders of {store} (CSV)",
                        data=partial(queries.orders_csv, filters, store), file_name=f"{store}_orders.csv", mime="text/csv",
                        on_click="ignore")
 
@@ -470,7 +467,7 @@ def answers(_filters):
         texts = []
         for part, value, unit in zip(rows["part"], rows["value"], rows["unit"]):
             text = {"INR": rupees(value, crore=False), "%": percent(value), "orders per user": f"{value:.4f} orders per user"
-                    }.get(unit, f"{indian(value)} {unit}")
+                    }.get(unit, f"{thousands(value)} {unit}")
             texts.append(text if part == "all" else f"{part.replace('_', ' ').capitalize()} {text}")
         sql_file = rows["sql_file"].iloc[0]
         st.markdown(f"**{q_id}. {question}**  \n{' · '.join(texts)}")

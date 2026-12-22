@@ -92,13 +92,33 @@ def test_display_value_is_the_rounded_value(row):
     assert abs(float(shown) - float(row["value"])) <= 0.5 * 10 ** -decimals + 1e-9
 
 
+def written(r):
+    """How the report writes a saved value: −₹21.52, 16.89%, 316,981 orders. The CSV keeps -21.52 and INR."""
+    sign, value = ("−", r["display_value"][1:]) if r["display_value"].startswith("-") else ("", r["display_value"])
+    number = {"INR": f"₹{value}", "%": f"{value}%"}.get(r["unit"], f"{value} {r['unit']}")
+    return sign + number if r["part"] == "all" else f"{r['part']}: {sign}{number}"
+
+
 @pytest.mark.parametrize("q_id", QUESTIONS)
 def test_answer_table_shows_the_same_values_and_sql(q_id):
     text = (ROOT / "report" / "answer_table.md").read_text(encoding="utf-8")
     line = next(l for l in text.splitlines() if l.startswith(f"| {q_id} |"))
     saved = [r for r in ANSWERS if r["q_id"] == q_id]
-    expected = [f"{r['display_value']} {r['unit']}" if r["part"] == "all"
-                else f"{r['part']}: {r['display_value']} {r['unit']}" for r in saved]
-    assert line.split(" | ")[2].split("<br>") == expected
+    assert line.split(" | ")[2].split("<br>") == [written(r) for r in saved]
     section = re.search(rf"## {q_id}\n.*?```sql\n(.*?)\n```", text, flags=re.DOTALL).group(1)
     assert section == (ROOT / saved[0]["sql_file"]).read_text(encoding="utf-8").strip()
+
+
+def test_answer_table_writes_rupees_and_percentages_like_the_dashboard():
+    text = (ROOT / "report" / "answer_table.md").read_text(encoding="utf-8")
+    rows = [line.split(" | ") for line in text.splitlines() if re.match(r"\| Q\d+ \|", line)]
+    cells = {row[0].removeprefix("| "): row[2] for row in rows}  # columns: | #, question, answer, definition |
+    footnotes = [line for line in text.splitlines() if line.startswith("Alternative, not the answer")]
+    assert list(cells) == QUESTIONS
+    for line in [*cells.values(), *footnotes]:
+        # No "INR" or " %" after a number, no ₹ before a minus, and no hyphen used as a minus.
+        assert not re.search(r"\d INR|\d %|₹−|(?<![\w-])-\d", line), line
+    # Two fixed examples, so a mistake shared by written() and answer_text() is still caught.
+    assert "night: −₹21.52" in cells["Q6"] and "night: 16.89%" in cells["Q3"]
+    for r in read_output("answer_alternatives.csv"):
+        assert any(written(r) in line for line in footnotes), r

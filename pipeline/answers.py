@@ -63,8 +63,21 @@ def add_answers(con):
 
 
 def answer_text(rows):
-    """Turns (part, display_value, unit) rows into one cell, one line per part."""
-    return "<br>".join(f"{value} {unit}" if part == "all" else f"{part}: {value} {unit}" for part, value, unit in rows)
+    """Turns (part, display_value, unit) rows into one cell, one line per part.
+
+    Numbers are written as on the dashboard: −₹21.52, 16.89%, 316,981 orders. The minus sign − goes before the ₹.
+    Only the text changes here; answers.csv keeps its display_value and unit.
+    """
+    def with_unit(value, unit):
+        sign, value = ("−", value[1:]) if value.startswith("-") else ("", value)
+        if unit == "INR":
+            return f"{sign}₹{value}"
+        if unit == "%":
+            return f"{sign}{value}%"
+        return f"{sign}{value} {unit}"
+
+    return "<br>".join(with_unit(value, unit) if part == "all" else f"{part}: {with_unit(value, unit)}"
+                       for part, value, unit in rows)
 
 
 def write_answer_table(con):

@@ -5,6 +5,7 @@ a second time with plain formulas instead of the functions in pipeline/stats.py.
 """
 
 import csv
+import re
 from pathlib import Path
 
 import numpy as np
@@ -105,9 +106,51 @@ def test_scenario_scales_control_orders_to_the_whole_city():
         assert float(total["scenario_night_orders"]) == pytest.approx(sum(float(r["scenario_night_orders"]) for r in rows.values()))
 
 
+def readout():
+    return (ROOT / "report" / "experiment_readout.md").read_text(encoding="utf-8")
+
+
+def minus(text):
+    """The readout writes the minus sign −, as the dashboard does, not the hyphen -."""
+    return text.replace("-", "−")
+
+
+def rupees(value):
+    return f"{'−' if value < 0 else ''}₹{abs(value):,.2f}"
+
+
 def test_readout_shows_the_saved_numbers():
-    text = (ROOT / "report" / "experiment_readout.md").read_text(encoding="utf-8")
+    text = readout()
     for r in [effect("night_orders_per_user"), effect("break_even_lift"), *read_output("experiment_weekly")]:
-        assert f"{float(r['lift_pct']):.2f}% (95% CI {float(r['lift_ci_low_pct']):.2f}% to {float(r['lift_ci_high_pct']):.2f}%)" in text
+        assert minus(f"{float(r['lift_pct']):.2f}% (95% CI {float(r['lift_ci_low_pct']):.2f}% to "
+                     f"{float(r['lift_ci_high_pct']):.2f}%)") in text
     assert "scenario, not a measured result" in text
     assert "fell to zero" not in text
+
+
+def test_readout_writes_rupees_percentages_and_order_counts_like_the_dashboard():
+    text = readout()
+    # Every ₹ amount and every % has 2 decimals ("95% CI" is the name of the interval, not a result).
+    assert all(re.fullmatch(r"[\d,]+\.\d{2}", amount) for amount in re.findall(r"₹([\d,]+(?:\.\d+)?)", text))
+    assert all(re.fullmatch(r"−?[\d,]+\.\d{2}", share) for share in re.findall(r"(−?[\d,]+(?:\.\d+)?)%(?! CI)", text))
+    # No "INR" or " %" after a number, no ₹ before a minus, and no hyphen used as a minus ("weeks 1-4" is a name).
+    assert not re.search(r"\d INR|\d %|₹−|(?<![\w-])-\d", text)
+
+    primary, margin, conversion = effect("night_orders_per_user"), effect("margin_per_night_order"), effect("conversion_pct")
+    assert f"| {primary['label']} **(primary)** | {float(primary['treatment']):.4f} | {float(primary['control']):.4f} |" in text
+    assert (f"| {margin['label']} | {rupees(float(margin['treatment']))} | {rupees(float(margin['control']))} | "
+            f"{rupees(float(margin['difference']))} ({rupees(float(margin['diff_ci_low']))} to ") in text
+    points = minus(f"{float(conversion['difference']):.2f}")  # two percentages differ by percentage points, not by %
+    assert (f"| {conversion['label']} | {float(conversion['treatment']):.2f}% | {float(conversion['control']):.2f}% | "
+            f"{points} percentage points (") in text
+
+    total = effect("total_margin_per_user")  # a drop is written without a sign: lower by ₹7.47
+    drop = [-float(total[column]) for column in ("difference", "diff_ci_high", "diff_ci_low")]
+    assert f"lower by {rupees(drop[0])} (95% CI {rupees(drop[1])} to {rupees(drop[2])})" in text
+
+    before = next(r for r in read_output("experiment_balance") if r["item"] == "orders per customer")
+    assert f"{float(before['treatment']):.4f} and {float(before['control']):.4f} per customer" in text
+    for r in read_output("fee_scenario_by_city"):
+        low, high = rupees(float(r["profit_ci_low"])), rupees(float(r["profit_ci_high"]))
+        assert f"| {r['period']} | {r['city']} |" in text
+        assert f"{rupees(float(r['profit_per_store_night']))} ({low} to {high}) |" in text

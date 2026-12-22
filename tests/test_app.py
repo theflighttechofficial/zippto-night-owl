@@ -41,7 +41,7 @@ def output(name):
 
 
 def number(text):
-    """Reads '−₹21.52', '₹9.70 crore', '1,73,726' or '85.72%' back as a number."""
+    """Reads '−₹21.52', '₹9.70 crore', '173,726' or '85.72%' back as a number."""
     value = float(re.sub(r"[₹,%]| crore", "", text).replace("−", "-"))
     return value * 1e7 if "crore" in text else value
 
@@ -241,11 +241,23 @@ def test_orders_come_50_per_page_with_every_margin_step(con):
     assert len(at.dataframe[1].value) > 0
 
 
-def test_rupees_use_indian_digits_with_the_minus_first():
+def test_numbers_group_digits_in_threes_with_the_minus_first(con):
+    """The brief's style: 316,981 and ₹265,379.95. Totals of 1 crore or more stay in crore."""
     at = open_app(cities=["Gurugram"], bands=["00-04"])
     loss = output("breakeven_by_city").set_index("city").loc["Gurugram", "contribution_margin_total"]
     assert -265_380.5 < loss < -265_379.5
-    assert "total contribution margin −₹2,65,379.95" in page_text(at)
+    assert "total contribution margin −₹265,379.95" in page_text(at)
+
+    orders, gmv, *_ = expected_measures(con, SINCE_LAUNCH)
+    assert orders >= 100_000 and gmv >= 1e7  # big enough that the Indian style (1,73,726) would look different
+    at = open_app()
+    assert kpis(at)["Orders"] == f"{orders:,}"
+    assert kpis(at)["GMV"] == f"₹{float(gmv) / 1e7:.2f} crore"
+
+    # The Answers tab writes full amounts, so they match report/answer_table.md.
+    answers = output("answers").set_index(["q_id", "part"])["value"]
+    assert f"{answers['Q1', 'all']:,.0f} orders" in page_text(at)
+    assert f"Bengaluru ₹{answers['Q2', 'Bengaluru']:,.2f}" in page_text(at)
 
 
 # ---------- tabs that ignore the filters ----------

@@ -6,17 +6,17 @@ Written by `python -m pipeline.build`. Do not edit by hand. Full-precision value
 | # | Question | Answer | Definition used |
 |---|---|---|---|
 | Q1 | How many **delivered orders** are there after cleaning (all 16 weeks)? | 316,981 orders | number of delivered orders after cleaning, all 16 weeks. |
-| Q2 | What is the **net GMV** (GMV minus refunds) by city since launch? Rank the cities. | Bengaluru: 32,123,771.74 INR<br>Mumbai: 29,164,027.49 INR<br>Gurugram: 17,017,372.66 INR<br>Hyderabad: 16,815,852.52 INR | GMV minus refunds by city since launch, highest first. |
-| Q3 | What **share of orders** since launch are night orders (%)? | night: 16.89 % | night orders as a percentage of all delivered orders since launch. |
-| Q4 | What is the **average order value** (GMV) of night orders and of day orders since launch? | night: 475.08 INR<br>day: 575.30 INR | average GMV per delivered order since launch, night and day. |
-| Q5 | What is the **on-time %** (delivered within the promised minutes) for night and for day orders since launch? | night: 80.31 %<br>day: 66.58 % | percentage of delivered orders since launch where delivered minutes <= promised minutes, night and day. |
-| Q6 | What is the **contribution margin per order** for night and for day orders since launch (net revenue after discounts, minus rider cost, packaging and night store cost, including store-nights with no orders)? | night: -21.52 INR<br>day: 97.17 INR | net revenue minus rider, packaging and night store cost, per delivered order since launch, night and day. |
-| Q7 | Which **city** has the most negative contribution margin per night order? | Hyderabad: -52.14 INR | the city with the lowest contribution margin per night order since launch. |
-| Q8 | What is the **night repeat rate**: of customers with at least one night order since launch, what % placed 2 or more? | night: 85.72 % | of customers with at least 1 delivered night order since launch, the percentage with 2 or more. |
-| Q9 | What is the **refund rate** (refunded GMV as % of GMV) for night and for day orders since launch? | night: 2.72 %<br>day: 1.81 % | refunded GMV as a percentage of GMV since launch, night and day. |
+| Q2 | What is the **net GMV** (GMV minus refunds) by city since launch? Rank the cities. | Bengaluru: ₹32,123,771.74<br>Mumbai: ₹29,164,027.49<br>Gurugram: ₹17,017,372.66<br>Hyderabad: ₹16,815,852.52 | GMV minus refunds by city since launch, highest first. |
+| Q3 | What **share of orders** since launch are night orders (%)? | night: 16.89% | night orders as a percentage of all delivered orders since launch. |
+| Q4 | What is the **average order value** (GMV) of night orders and of day orders since launch? | night: ₹475.08<br>day: ₹575.30 | average GMV per delivered order since launch, night and day. |
+| Q5 | What is the **on-time %** (delivered within the promised minutes) for night and for day orders since launch? | night: 80.31%<br>day: 66.58% | percentage of delivered orders since launch where delivered minutes <= promised minutes, night and day. |
+| Q6 | What is the **contribution margin per order** for night and for day orders since launch (net revenue after discounts, minus rider cost, packaging and night store cost, including store-nights with no orders)? | night: −₹21.52<br>day: ₹97.17 | net revenue minus rider, packaging and night store cost, per delivered order since launch, night and day. |
+| Q7 | Which **city** has the most negative contribution margin per night order? | Hyderabad: −₹52.14 | the city with the lowest contribution margin per night order since launch. |
+| Q8 | What is the **night repeat rate**: of customers with at least one night order since launch, what % placed 2 or more? | night: 85.72% | of customers with at least 1 delivered night order since launch, the percentage with 2 or more. |
+| Q9 | What is the **refund rate** (refunded GMV as % of GMV) for night and for day orders since launch? | night: 2.72%<br>day: 1.81% | refunded GMV as a percentage of GMV since launch, night and day. |
 | Q10 | How many **duplicate order rows** did you remove? | 3,702 rows | raw order rows beyond the first for each order_id. |
 | Q11 | How many **raw rows** have timestamps stamped in UTC? | 102,224 rows | raw order rows stamped in UTC, which are the rows from legacy_pos. |
-| Q12 | Experiment: how many **night orders per assigned user** did the free-delivery group and the control group place since launch, and what is the % lift? | free_delivery: 0.7467 orders per user<br>control: 0.6501 orders per user<br>lift: 14.85 % | delivered night orders since launch divided by all assigned users, per group, and the % lift of free delivery. |
+| Q12 | Experiment: how many **night orders per assigned user** did the free-delivery group and the control group place since launch, and what is the % lift? | free_delivery: 0.7467 orders per user<br>control: 0.6501 orders per user<br>lift: 14.85% | delivered night orders since launch divided by all assigned users, per group, and the % lift of free delivery. |
 
 # Queries and footnotes
 
@@ -91,9 +91,9 @@ GROUP BY is_night
 ORDER BY is_night DESC;
 ```
 
-Alternative, not the answer (on time only if delivered strictly under the promised minutes): night: 71.66 %, day: 55.62 %
+Alternative, not the answer (on time only if delivered strictly under the promised minutes): night: 71.66%, day: 55.62%
 
-Alternative, not the answer (night and day both measured against the day promise): night: 28.35 %, day: 66.58 %
+Alternative, not the answer (night and day both measured against the day promise): night: 28.35%, day: 66.58%
 
 ## Q6
 
@@ -132,7 +132,7 @@ ORDER BY value
 LIMIT 1;
 ```
 
-Alternative, not the answer (total night loss of the city instead of loss per order): Gurugram: -265,379.95 INR
+Alternative, not the answer (total night loss of the city instead of loss per order): Gurugram: −₹265,379.95
 
 ## Q8
 
@@ -151,7 +151,7 @@ FROM (
 );
 ```
 
-Alternative, not the answer (ordered on 2 or more different nights, instead of 2 or more orders): night: 85.33 %
+Alternative, not the answer (ordered on 2 or more different nights, instead of 2 or more orders): night: 85.33%
 
 ## Q9
 
@@ -169,9 +169,9 @@ GROUP BY is_night
 ORDER BY is_night DESC;
 ```
 
-Alternative, not the answer (share of orders with a refund, instead of refunded GMV): night: 4.62 %, day: 2.99 %
+Alternative, not the answer (share of orders with a refund, instead of refunded GMV): night: 4.62%, day: 2.99%
 
-Alternative, not the answer (refunds placed by their own time, instead of the time of the order): night: 3.71 %, day: 1.66 %
+Alternative, not the answer (refunds placed by their own time, instead of the time of the order): night: 3.71%, day: 1.66%
 
 ## Q10
 
@@ -226,4 +226,4 @@ UNION ALL SELECT 'lift', 100.0 * (free_delivery - control) / control, '%' FROM b
 
 Note: The lift is computed from the unrounded values, so it can differ slightly from the rounded ones shown.
 
-Alternative, not the answer (only users who ordered at night, instead of all assigned users): free_delivery: 3.4685 orders per user, control: 3.0703 orders per user, lift: 12.97 %
+Alternative, not the answer (only users who ordered at night, instead of all assigned users): free_delivery: 3.4685 orders per user, control: 3.0703 orders per user, lift: 12.97%
