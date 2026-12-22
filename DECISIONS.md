@@ -2,8 +2,6 @@
 
 Every judgment call made during cleaning and analysis, why it was made, and what the alternative was.
 
-| Date | Decision | Reason | Alternative not taken |
-|---|---|---|---|
 | # | Decision | Reason | Alternative not taken |
 |---|----------|--------|------------------------|
 | 1 | Keep the first raw row of each duplicate order_id | No duplicate pair differs in gmv, status, store, rider or customer, so the choice changes no number | Keep the IST copy, or the last row |
