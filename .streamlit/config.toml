@@ -1,0 +1,11 @@
+# Look of the dashboard. The red is the loss colour of the charts.
+[theme]
+base = "light"
+primaryColor = "#39408F"
+redColor = "#B8432F"
+redTextColor = "#B8432F"
+metricValueFontSize = "1.25rem"
+metricValueFontWeight = 600
+
+[browser]
+gatherUsageStats = false

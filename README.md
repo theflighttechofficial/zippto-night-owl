@@ -13,7 +13,7 @@ python -m pipeline.build
 python -m pytest
 ```
 
-The dashboard (`streamlit run app/streamlit_app.py`) is in progress.
+To open the dashboard on your computer, run `streamlit run app/streamlit_app.py`. It reads the saved files in `data/clean/` and `outputs/`, so it also works without running the build first.
 
 `python -m pipeline.build` runs the SQL files in `sql/` in order. It writes the cleaned data to `data/clean/`, the results to `outputs/`, and the answer table and experiment readout to `report/`.
 
@@ -30,7 +30,7 @@ The dashboard (`streamlit run app/streamlit_app.py`) is in progress.
 | Experiment readout (M4) | `sql/40_experiment_users.sql`, `pipeline/stats.py`, results in `report/experiment_readout.md` |
 | CFO memo (M6) | `report/cfo_memo.md` (in progress) |
 | Full report (M1 to M7) | `report/report.pdf` (in progress) |
-| Live dashboard | `app/streamlit_app.py` (in progress), link: to be added |
+| Live dashboard (M5) | `app/streamlit_app.py` (the page), `app/queries.py` (its SQL), `.streamlit/config.toml` (its theme), link: to be added |
 | AI use log (M7) | `AI_LOG.md` |
 | Judgment calls | `DECISIONS.md` |
 | Tests | `tests/` (run `pytest`) |
