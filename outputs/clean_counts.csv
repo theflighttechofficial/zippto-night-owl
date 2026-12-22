@@ -8,3 +8,5 @@
 "15_orders_delivered","cancelled orders: raw rows","8793"
 "15_orders_delivered","cancelled orders: after removing duplicates","8691"
 "15_orders_delivered","cancelled orders: after removing test orders","8661"
+"21_night_store_cost","store-nights since launch","896"
+"21_night_store_cost","store-nights with zero orders","0"

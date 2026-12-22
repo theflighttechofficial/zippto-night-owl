@@ -16,3 +16,8 @@
 "15_orders_delivered","every number converts","316981","0"
 "15_orders_delivered","no paise lost: amounts have at most 2 decimals","335647","0"
 "15_orders_delivered","refund_amt total equals the refunds table","10005","0"
+"20_margin","rider cost file has each hour 0 to 23 once","24","0"
+"20_margin","one margin row per delivered order","316981","0"
+"20_margin","every order has a margin, an hour band, an experiment group and a week from 1 to 16","316981","0"
+"21_night_store_cost","every night order belongs to a store-night in the calendar","29343","0"
+"21_night_store_cost","allocated plus unallocated cost equals the full store cost","896","0"

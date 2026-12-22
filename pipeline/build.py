@@ -6,7 +6,8 @@
    - clean_counts: extra counts for the report that are not a change of rows.
 2. Runs the files in sql/ in name order. Files that are still empty are skipped.
 3. Stops with an error after the first file whose checks find a problem. Nothing is saved then.
-4. Saves the cleaned orders and refunds as parquet in data/clean/, and the logs as CSV in outputs/.
+4. Saves the cleaned orders, refunds and order margins as parquet in data/clean/, and the logs and
+   summary tables as CSV in outputs/.
 """
 
 import os
@@ -30,10 +31,14 @@ EXPORTS = {
     "clean_counts.csv": "SELECT * FROM clean_counts ORDER BY rowid",
     "city_map.csv": "SELECT * FROM city_map_counts ORDER BY city, city_raw",
     "utc_impact.csv": "SELECT * FROM utc_impact ORDER BY true_bucket, bucket_without_fix",
+    "margin_waterfall.csv": "SELECT * FROM margin_waterfall ORDER BY step_no",
+    "margin_by_band_city.csv": "SELECT * FROM margin_by_band_city ORDER BY hour_band, city",
+    "breakeven_by_city.csv": "SELECT * FROM breakeven_by_city ORDER BY city = 'All cities', city",
+    "margin_sensitivity.csv": "SELECT * FROM margin_sensitivity ORDER BY definition_no, city = 'All cities', city, bucket",
 }
 
 # Cleaned tables saved as data/clean/<name>.parquet.
-CLEAN_TABLES = ["orders_delivered", "refunds"]
+CLEAN_TABLES = ["orders_delivered", "refunds", "order_margin"]
 
 
 def run_sql_files(con):
