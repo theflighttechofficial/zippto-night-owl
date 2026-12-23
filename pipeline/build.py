@@ -6,11 +6,12 @@
    - clean_counts: extra counts for the report that are not a change of rows.
 2. Runs the files in sql/ in name order. The question files 30_q01 to 30_q12 only return an answer,
    so pipeline/answers.py runs them after the other files.
-   pipeline/stats.py then runs the tests for the experiment.
+   pipeline/stats.py then runs the tests for the experiment, and pipeline/decision.py works out
+   the numbers behind the CFO decision.
 3. Stops with an error after the first step whose checks find a problem. Nothing is saved then.
 4. Saves the cleaned orders, refunds and order margins as parquet in data/clean/, and the logs and
    summary tables as CSV in outputs/, and writes report/answer_table.md
-   and report/experiment_readout.md.
+   report/experiment_readout.md, and the report and CFO memo (pipeline/report.py).
 """
 
 import os
@@ -18,7 +19,7 @@ from pathlib import Path
 
 import duckdb
 
-from pipeline import answers, stats
+from pipeline import answers, decision, report, stats
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -30,7 +31,9 @@ LOG_TABLES = """
 """
 
 # Tables made by pipeline/stats.py. Each one is saved as a CSV with the same name.
-EXPERIMENT_TABLES = ["experiment", "experiment_weekly", "experiment_balance", "night_day_spillover", "fee_scenario_by_city"]
+# Tables made by pipeline/decision.py are saved the same way.
+EXPERIMENT_TABLES = ["experiment", "experiment_weekly", "experiment_balance", "night_day_spillover", "fee_scenario_by_city",
+                     "experiment_by_city", "decision_support"]
 
 # File name in outputs/ and the query that fills it. rowid keeps the order the steps ran in.
 EXPORTS = {
@@ -41,6 +44,7 @@ EXPORTS = {
     "utc_impact.csv": "SELECT * FROM utc_impact ORDER BY true_bucket, bucket_without_fix",
     "margin_waterfall.csv": "SELECT * FROM margin_waterfall ORDER BY step_no",
     "margin_by_band_city.csv": "SELECT * FROM margin_by_band_city ORDER BY hour_band, city",
+    "margin_by_band.csv": "SELECT * FROM margin_by_band ORDER BY hour_band",
     "breakeven_by_city.csv": "SELECT * FROM breakeven_by_city ORDER BY city = 'All cities', city",
     "margin_sensitivity.csv": "SELECT * FROM margin_sensitivity ORDER BY definition_no, city = 'All cities', city, bucket",
     "answers.csv": "SELECT * FROM answers ORDER BY rowid",
@@ -81,6 +85,8 @@ def main():
     stop_on_failed_checks(con, "the 12 questions")
     stats.add_experiment(con)
     stop_on_failed_checks(con, "the experiment readout")
+    decision.add_decision(con)
+    stop_on_failed_checks(con, "the decision numbers")
     for name, sort_by in CLEAN_TABLES.items():
         con.execute(f"COPY (SELECT * FROM {name} ORDER BY {sort_by}) TO 'data/clean/{name}.parquet' (FORMAT parquet)")
         print(f"wrote data/clean/{name}.parquet")
@@ -92,6 +98,8 @@ def main():
     print("wrote report/answer_table.md")
     stats.write_readout()
     print("wrote report/experiment_readout.md")
+    report.write_report()
+    print("wrote report/cfo_memo.md, report/report.md and report/report.html (run python -m pipeline.report for the PDF)")
 
 
 if __name__ == "__main__":
