@@ -309,13 +309,13 @@ Over all 8 weeks, Bengaluru would cover its store cost, Gurugram and Hyderabad w
 
 ## M7. AI judgment
 
-**Where AI helped.** AI helped the most with the coding part
+**Where AI helped.** AI helped with the coding, SQL queries, charts, tests, structured prompts (setting the cleaning, margin and statistical steps), testing decision options, and drafting the wording of the CFO memo decision.
 
-**How I checked it.** I ran automated tests, verified final outcomes to make sure AI gave correct answers
+**How I checked it.** I reviewed the outputs and ran 141 automated tests that recount figures from the raw data, compare SQL answers against outputs/*.csv, check that no number in the report is typed by hand, and inspect the PDF pages.
 
-**One place where it was wrong.** AI was wrong on the decision making, that is the delivery cost setting and planning
+**One place where it was wrong.** Claude Code typed 28.40% by hand in decision 45 instead of 28.36% (from outputs/decision_support.csv). Earlier Claude chats also miscounted refunds moving between night and day (1,473 vs 2,946 and 1,411 vs 1,357) and suggested calling the −₹7.47 total margin drop proven when its Holm p-value is 0.0814.
 
-**Where I chose not to use it.** AI was not used on decision making, planning, methodology implementation
+**Where I chose not to use it.** I made the initial data cleaning calls (decisions 1 to 3), proposed the minimum-order offer idea, chose the final CFO decision after reviewing the trade-offs, wrote my reflection for M7, and handled package installs, commits and the final submission.
 
 ## Bonus 1: do night users order more in the day too?
 

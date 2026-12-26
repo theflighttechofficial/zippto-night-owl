@@ -31,7 +31,7 @@ To open the dashboard on your computer, run `streamlit run app/streamlit_app.py`
 | Cleaning steps (one SQL file each) | `sql/00_load.sql`, `sql/10_*.sql` to `sql/15_*.sql` |
 | Cleaned data | `data/clean/` (parquet) |
 | Data quality log (M1) | `outputs/dq_log.csv` |
-| Margin per order, store cost and break-even (M2) | `sql/20_*.sql` to `sql/25_*.sql`, results in `outputs/` |
+| Margin per order, store cost and break-even (M2) | `sql/20_*.sql` to `sql/26_*.sql`, results in `outputs/` |
 | Answers to the 12 questions (M3) | `sql/30_q01.sql` to `sql/30_q12.sql`, results in `outputs/answers.csv` and `report/answer_table.md` |
 | Experiment readout (M4) | `sql/40_experiment_users.sql`, `pipeline/stats.py`, results in `report/experiment_readout.md`; the split by city (exploratory) in `outputs/experiment_by_city.csv` |
 | Numbers behind the decision | `pipeline/decision.py`, results in `outputs/decision_support.csv` |

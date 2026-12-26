@@ -42,20 +42,22 @@ sql/10_..15_*.sql    one file per cleaning step, in order
 sql/16_utc_impact.sql  night/day counts without the UTC fix
 sql/20_margin.sql    margin before store cost, per order
 sql/21_night_store_cost.sql  store-nights, store cost per order, contribution margin
-sql/22_..25_*.sql    margin waterfall, margin by hour band and city, break-even, refund sensitivity
+sql/22_..26_*.sql    margin waterfall, margin by hour band and city, break-even, refund sensitivity, margin by hour band
 sql/30_q01..q12.sql  one file per question
 sql/31_answer_alternatives.sql  other readings of a question, for footnotes
 sql/40_experiment_users.sql  one row per assigned customer, for the experiment
 pipeline/profile.py  raw data profile, writes outputs/profile.txt and outputs/suspects.md
-pipeline/build.py    runs sql in order, writes data/clean, the csv files in outputs/, report/answer_table.md and report/experiment_readout.md
+pipeline/build.py    runs sql in order, writes data/clean, the csv files in outputs/, report/answer_table.md, report/experiment_readout.md, report/cfo_memo.md, report/report.md and report/report.html
 pipeline/answers.py  runs the 12 question files, called by build.py
 pipeline/stats.py    experiment readout, called by build.py, writes report/experiment_readout.md
+pipeline/decision.py city split of the experiment and numbers behind the CFO decision, called by build.py
+pipeline/report.py   writes report/cfo_memo.md, report/report.md, report/report.html, charts in report/figures/ and report/report.pdf
 app/streamlit_app.py dashboard page: filters, charts and texts, no SQL
 app/queries.py       all SQL of the dashboard, reads data/clean and outputs
 .streamlit/config.toml  theme of the dashboard
 outputs/             logs, checks, margin tables and answers as csv, all written by the pipeline
-report/              answer_table.md, experiment_readout.md; report.md, cfo_memo.md and report.pdf in progress
-tests/               pytest checks: test_clean.py, test_margin.py, test_answers.py, test_stats.py, test_app.py
+report/              answer_table.md, experiment_readout.md, cfo_memo.md, report.md, report.html, report.pdf and figures/
+tests/               pytest checks: test_clean.py, test_margin.py, test_answers.py, test_stats.py, test_app.py, test_decision.py, test_report.py
 AI_LOG.md            log drafted with Claude Code and checked by Varun: date | task | AI tool | what AI did | how I checked | what broke | how I fixed it (commit) | where I chose not to use AI and why
 DECISIONS.md         every judgment call, the reason, and the alternative not taken
 ```
